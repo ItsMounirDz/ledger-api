@@ -21,7 +21,7 @@ namespace LedgerAPI.Services
                             Category category = new Category
                             {
                                 Id = Convert.ToInt64(reader["id"]),
-                                Name = reader["name"].ToString()
+                                Name = Convert.ToString(reader["name"])!
                             };
                             categories.Add(category);
                         }

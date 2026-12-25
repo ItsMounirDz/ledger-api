@@ -6,7 +6,7 @@ namespace LedgerAPI.Services
 {
     public class ExpenseService
     {
-        public static long AddExpense(decimal amount, int categoryId, DateTime date, string note)
+        public static long AddExpense(decimal amount, int categoryId, DateTime date, string? note)
         {
             using (var connection = DBHelper.GetConnection())
             {
@@ -52,10 +52,11 @@ namespace LedgerAPI.Services
                         {
                             Expense expense = new Expense
                             {
+                                
                                 Id = Convert.ToInt64(reader["id"]),
                                 Amount = Convert.ToDecimal(reader["amount"]),
                                 Category_id = Convert.ToInt32(reader["category_id"]),
-                                Date = DateTime.Parse(reader["date"].ToString()),
+                                Date = DateTime.Parse(Convert.ToString(reader["date"])!),
                                 Note = Convert.ToString(reader["note"])
                             };
                             expenses.Add(expense);
@@ -81,7 +82,7 @@ namespace LedgerAPI.Services
                         Dictionary<string, decimal> totals = new Dictionary<string, decimal>();
                         while (reader.Read())
                         {
-                            string categoryName = Convert.ToString(reader[0]);
+                            string categoryName = Convert.ToString(reader[0])!;
                             decimal totalAmount = Convert.ToDecimal(reader[1]);
                             totals[categoryName] = totalAmount;
                         }
@@ -90,7 +91,7 @@ namespace LedgerAPI.Services
                 }
             }
         }
-
+        
         public static decimal GetMonthlyTotal(int year,int month)
         {
             using ( var connection = DBHelper.GetConnection())

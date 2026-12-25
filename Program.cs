@@ -1,7 +1,9 @@
 using LedgerAPI.Services;
+using LedgerAPI.Data;
+using LedgerAPI.Models;
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
-
+DBHelper.InitiateDatabase();
 
 app.MapGet("/settings/{key}", (string key) => 
 {
@@ -14,44 +16,82 @@ app.MapGet("/settings/{key}", (string key) =>
     return Results.Ok(value);
 });
 
-app.MapGet("/categories", (int? year, int? month) =>
+app.MapGet("/categories", () =>
 {
+    var categories = CategoryService.GetAll();
+    return Results.Ok(categories);
+});
+
+app.MapGet("/expenses", (int? year, int? month) => {
     if (!year.HasValue || !month.HasValue)
     {
-        return Results.Ok(CategoryService.GetAll());
-    }else {
-    if (year < 1 || month < 1 || month > 12)
+        return Results.BadRequest("Year and month are required.");
+    }
+    if (year.Value < 1 || month.Value < 1 || month.Value > 12)
     {
         return Results.BadRequest("Invalid year or month.");
     }
-    var expenses = ExpenseService.GetExpensesByMonth(Convert.ToInt32(year), Convert.ToInt32(month));
+    var expenses = ExpenseService.GetExpensesByMonth(year.Value, month.Value);
     return Results.Ok(expenses);
-    }
+    
+    
 });
 
-app.MapPost("/expenses", static (decimal amount, int categoryId, DateTime date, string note) =>
+app.MapPost("/expenses", (Expense expense) =>
 {
-    if (amount <= 0)
+    if (expense.Amount <= 0)
     {
         return Results.BadRequest("Amount must be greater than zero.");
     }
-    if (categoryId <= 0)
+    if (expense.Category_id <= 0)
     {
         return Results.BadRequest("Invalid category ID.");
     }
-    if (!CategoryService.CheckCategoryExists(categoryId))
+    if (!CategoryService.CheckCategoryExists(expense.Category_id))
     {
         return Results.BadRequest("Category does not exist.");
     }
-    long id = ExpenseService.AddExpense(amount, categoryId, date, note);
+    long id = ExpenseService.AddExpense(expense.Amount, expense.Category_id, expense.Date, expense.Note  );
     if (id > 0)
     {
-        return Results.Created($"Expense added successfully with ID: {id}", id);
+        return Results.Created($"/expenses/{id}", new { id });
     }
     else
     {
         return Results.StatusCode(500);
     }
+});
+
+app.MapDelete("/expenses/{expenseId}", (long expenseId) =>
+{
+    if (expenseId <= 0)
+    {
+        return Results.BadRequest("Invalid expense ID.");
+    }
+    bool success = ExpenseService.removeExpense(expenseId);
+    if (success)
+    {
+        return Results.NoContent();
+    }
+    else
+    {
+        return Results.NotFound($"Expense with ID {expenseId} not found.");
+    }
+});
+
+app.MapGet("/summary", (int? year, int? month) =>
+{
+    if (!year.HasValue || !month.HasValue)
+    {
+        return Results.BadRequest("Year and month are required.");
+    }   
+    if (year.Value < 1 || month.Value < 1 || month.Value > 12)
+    {
+        return Results.BadRequest("Invalid year or month.");
+    }
+    var totals = ExpenseService.GetTotalsByCategory(year.Value, month.Value);
+    var monthlyTotal = ExpenseService.GetMonthlyTotal(year.Value, month.Value);
+    return Results.Ok(new { Totals = totals, MonthlyTotal = monthlyTotal });
 });
 
 app.Run();

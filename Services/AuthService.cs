@@ -19,7 +19,7 @@ namespace LedgerAPI.Services
                         {
                             return false; // User not found
                         }
-                        string userPassword = reader["password"].ToString();
+                        string userPassword = Convert.ToString(reader["password"])!;
                         return BCrypt.Net.BCrypt.Verify(password, userPassword);
                     }
                 }
