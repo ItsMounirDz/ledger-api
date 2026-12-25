@@ -3,6 +3,17 @@ using LedgerAPI.Data;
 using LedgerAPI.Models;
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();  // serves /openapi/v1.json
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/openapi/v1.json", "v1");
+    });
+}
+
+
 DBHelper.InitiateDatabase();
 
 app.MapGet("/settings/{key}", (string key) => 

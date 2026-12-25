@@ -127,22 +127,23 @@ Flow: **Endpoint (`Program.cs`) → Service → DBHelper → SQLite**
 
 ```
 Endpoint (Program.cs)
-    │  request-shape validation → 400
+    │  request-shape + business validation → 400
     ▼
 Service layer
     ExpenseService, CategoryService, SettingsService
-    │  business rules
+    │  data operations
     ▼
 DBHelper
     │  connection setup + PRAGMA foreign_keys = ON
     ▼
 SQLite
+    └─ integrity constraints: CHECK amount > 0, FOREIGN KEY category_id
 ```
 
-- Endpoint layer: validates request shape and returns `400 Bad Request` on missing or invalid input.
-- Service layer: owns business rules and calls `DBHelper` for data access.
+- Endpoint layer: validates request shape and business rules, returning `400 Bad Request` on missing or invalid input.
+- Service layer: currently focused on data operations; business checks would move into services if a second consumer were added.
 - `DBHelper`: opens SQLite connections and enables `PRAGMA foreign_keys = ON` on every connection.
-- Database constraints: the final safety net.
+- Database constraints: `CHECK amount > 0` and `FOREIGN KEY category_id` remain the final integrity guarantee.
 
 ## Project Structure
 
@@ -176,9 +177,9 @@ ledger-api/
 - **Parameterized SQL:** Queries use ADO.NET parameters; no ORM is used.
 - **Foreign-key enforcement:** `PRAGMA foreign_keys = ON` is applied to every SQLite connection.
 - **Explicit status codes:** Endpoints return the listed `200`, `201`, `204`, `400`, `404`, and `500` responses for success, validation, missing-resource, and unexpected insert-failure paths.
-- **Layered validation:** Endpoints validate request shape and return `400`; services own business rules; database constraints are the final safety net.
+- **Validation and integrity:** Endpoints validate request shape and business rules and return `400`; database constraints (`CHECK amount > 0`, `FOREIGN KEY category_id`) remain the final integrity guarantee. Business checks would move into services if a second consumer were added.
 - **Self-initializing database:** Startup runs the idempotent schema and seeds default categories when empty.
-- **Separated responsibilities:** Endpoint mapping stays in `Program.cs`; services and `DBHelper` handle business logic and data access.
+- **Separated responsibilities:** Endpoint mapping and validation stay in `Program.cs`; services and `DBHelper` handle data access.
 
 ## Limitations / Next Steps
 
