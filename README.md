@@ -117,6 +117,8 @@ dotnet run
 
 ## How to Test
 
+![Swagger UI showing the LedgerApi endpoints and schemas](docs/swagger-ui.png)
+
 - Use the included `LedgerApi.http` file with the VS Code REST Client extension.
 - Swagger UI is also available for exploring and testing the endpoints.
 - There is no automated test suite yet; testing is manual.
@@ -153,6 +155,7 @@ ledger-api/
 ├─ Data/ (DBHelper.cs, schema.sql)
 ├─ Models/ (Expense.cs, Category.cs)
 ├─ Services/ (ExpenseService.cs, CategoryService.cs, SettingsService.cs)
+├─ docs/ (swagger-ui.png — Swagger UI screenshot)
 ├─ LedgerApi.http (example requests)
 └─ README.md
 ```

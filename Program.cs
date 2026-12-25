@@ -2,6 +2,7 @@ using LedgerAPI.Services;
 using LedgerAPI.Data;
 using LedgerAPI.Models;
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddOpenApi();
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
