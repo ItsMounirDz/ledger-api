@@ -7,7 +7,8 @@ namespace LedgerAPI.Data
 
         public static void InitiateDatabase()
         {
-            string connectionString = "Data Source=Data\\expenses.db;Version=3;";
+            string dataPath = Path.Combine(".", "Data", "expenses.db");
+            string connectionString = $"Data Source={dataPath};Version=3;";
             using (var connection = new SQLiteConnection(connectionString))
             {
                 connection.Open();
@@ -22,7 +23,8 @@ namespace LedgerAPI.Data
 
         public static SQLiteConnection GetConnection()
         {
-            string connectionString = "Data Source=Data\\expenses.db;Version=3;";
+            string dataPath = Path.Combine(".", "Data", "expenses.db");
+            string connectionString = $"Data Source={dataPath};Version=3;";
 
             SQLiteConnection connection = new SQLiteConnection(connectionString);
             connection.Open();
