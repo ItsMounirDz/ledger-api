@@ -9,6 +9,7 @@ The project is intentionally lightweight: no ORM, no unnecessary layers, just cl
 - **JWT login** with BCrypt-hashed passwords
 - **User-scoped expenses** — each user only sees and deletes their own records
 - **Monthly summaries** with totals by category
+- **Accurate money handling** — amounts are accepted with up to 2 decimal places and stored as integer cents, with `decimal` math for totals
 - **SQLite storage** using parameterized ADO.NET queries and foreign keys
 - **Swagger UI** with bearer auth support, so every endpoint can be tested in the browser
 
@@ -72,7 +73,7 @@ All endpoints except `POST /login` require an `Authorization: Bearer <token>` he
 | `GET` | `/summary?year=&month=` | Get category totals and the monthly total |
 | `GET` | `/settings/{key}` | Read a setting value |
 
-Validation errors return `400`, missing or invalid tokens return `401`, and unknown expenses return `404`.
+Validation errors return `400`, missing or invalid tokens return `401`, and unknown expenses return `404`. Expense amounts must be greater than zero and have at most two decimal places.
 
 ### Example: add an expense
 
@@ -110,7 +111,7 @@ Swagger is the easiest way to explore the API:
 3. Click **Authorize** in Swagger and paste the token.
 4. Try any of the protected endpoints.
 
-There is also a `LedgerApi.http` file with example requests. Since tokens expire, grab a fresh one from `/login` and update the `Authorization` header before running those requests.
+The included `LedgerApi.http` file starts with a login request and reuses the returned token automatically as `{{token}}`, so you can step through the main flows without copying tokens by hand.
 
 There are no automated tests yet — testing is manual through Swagger and `LedgerApi.http`.
 
@@ -138,7 +139,7 @@ SQLite
 - `Program.cs` maps the endpoints and handles request validation, JWT setup, and OpenAPI configuration.
 - Services keep authentication and data logic separate from the endpoint definitions.
 - `DBHelper` opens connections, enables foreign keys, and seeds the database on startup.
-- The database schema lives in `Data/schema.sql`. Expenses are linked to users and categories through foreign keys, and amounts must be positive.
+- The database schema lives in `Data/schema.sql`. Expenses are linked to users and categories through foreign keys, amounts are stored as integer cents, and amounts must be positive.
 
 ### Project layout
 
@@ -162,7 +163,6 @@ These are the things I'd tackle if I kept building this out:
 - Automated tests for the endpoints and services
 - Database migrations so older local databases upgrade cleanly
 - An update-expense endpoint and pagination for larger lists
-- Storing money with fixed-point precision instead of `REAL`
 - A real account setup flow, plus rate limiting on login
 - Deployment setup (Docker or a small hosted environment)
 

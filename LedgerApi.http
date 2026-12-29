@@ -28,7 +28,7 @@ Authorization: Bearer {{token}}
 
 ### 4. GET expenses with invalid month
 # Expected: 400 Bad Request
-GET {{base}}/expenses?year=2026&month=12
+GET {{base}}/expenses?year=2026&month=6
 Authorization: Bearer {{token}}
 ### 5. POST a valid expense
 # Expected: 201 Created
@@ -46,6 +46,7 @@ Content-Type: application/json
 ### 6. GET expenses again to confirm the new row is there
 # Expected: 200 OK, should include the expense above
 GET {{base}}/expenses?year=2026&month=12
+Authorization: Bearer {{token}}
 
 ### 7. POST an expense with negative amount
 # Expected: 400 Bad Request
