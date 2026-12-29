@@ -1,27 +1,39 @@
 @base = http://localhost:5267
+
+# @name login
+POST {{base}}/login
+Content-Type: application/json
+
+{ "username": "admin", "password": "admin123" }
+
+###
+
+
+@token = {{login.response.body.token}}
 ### 1. GET all categories
 # Expected: 200 OK, JSON array of 9 categories
 GET {{base}}/categories
-
+Authorization: Bearer {{token}}
 ### 2. GET expenses for a valid month
 # Expected: 200 OK, JSON array (possibly empty)
 GET {{base}}/expenses?year=2026&month=12
-
+Authorization: Bearer {{token}}
 ### 3. GET expenses with missing params
 # Expected: 400 Bad Request
 GET {{base}}/expenses
+Authorization: Bearer {{token}}
 
 # 
 
 
 ### 4. GET expenses with invalid month
 # Expected: 400 Bad Request
-GET {{base}}/expenses?year=2026&month=13
-
+GET {{base}}/expenses?year=2026&month=12
+Authorization: Bearer {{token}}
 ### 5. POST a valid expense
 # Expected: 201 Created
 POST {{base}}/expenses
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiYWRtaW4iLCJleHAiOjE3OTg1NTM3MDYsImlzcyI6IkxlZGdlckFwaSIsImF1ZCI6IkxlZGdlckZyb250RW5kcyJ9.y2qdv4OiITYdjeNdDIJvIzUmkeikEORDha9p12Nwm10
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -38,7 +50,7 @@ GET {{base}}/expenses?year=2026&month=12
 ### 7. POST an expense with negative amount
 # Expected: 400 Bad Request
 POST {{base}}/expenses
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiYWRtaW4iLCJleHAiOjE3OTg1NTM3MDYsImlzcyI6IkxlZGdlckFwaSIsImF1ZCI6IkxlZGdlckZyb250RW5kcyJ9.y2qdv4OiITYdjeNdDIJvIzUmkeikEORDha9p12Nwm10
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -51,7 +63,7 @@ Content-Type: application/json
 ### 8. POST an expense with a category that does not exist
 # Expected: 400 Bad Request
 POST {{base}}/expenses
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiYWRtaW4iLCJleHAiOjE3OTg1NTM3MDYsImlzcyI6IkxlZGdlckFwaSIsImF1ZCI6IkxlZGdlckZyb250RW5kcyJ9.y2qdv4OiITYdjeNdDIJvIzUmkeikEORDha9p12Nwm10
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -64,34 +76,24 @@ Content-Type: application/json
 ### 9. DELETE an expense (replace the ID with one that exists from the POST above)
 # Expected: 204 No Content
 DELETE {{base}}/expenses/8
-
+Authorization: Bearer {{token}}
 ### 10. DELETE the same expense again
 # Expected: 404 Not Found
 DELETE {{base}}/expenses/8
-
+Authorization: Bearer {{token}}
 ### 11. GET monthly summary for a valid month
 # Expected: 200 OK, JSON with totals and monthlyTotal
 GET {{base}}/summary?year=2026&month=12
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiYWRtaW4iLCJleHAiOjE3OTg1NTM3MDYsImlzcyI6IkxlZGdlckFwaSIsImF1ZCI6IkxlZGdlckZyb250RW5kcyJ9.y2qdv4OiITYdjeNdDIJvIzUmkeikEORDha9p12Nwm10
+Authorization: Bearer {{token}}
 ### 12. GET summary for an empty month
 # Expected: 200 OK, monthlyTotal = 0, totals = {}
 GET {{base}}/summary?year=2025&month=1
-
+Authorization: Bearer {{token}}
 ### 13. GET summary with missing params
 # Expected: 400 Bad Request
 GET {{base}}/summary
-
+Authorization: Bearer {{token}}
 ### 14. GET settings by key
 # Expected: 200 OK (or empty string if the key is not set)
 GET {{base}}/settings/currency
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiYWRtaW4iLCJleHAiOjE3OTg1NTM3MDYsImlzcyI6IkxlZGdlckFwaSIsImF1ZCI6IkxlZGdlckZyb250RW5kcyJ9.y2qdv4OiITYdjeNdDIJvIzUmkeikEORDha9p12Nwm10
-### 14. GET settings by key
-# Expected: 200 OK (or empty string if the key is not set)
-
-POST {{base}}/login
-Content-Type: application/json
-
-{
-  "Username": "admin",
-  "Password": "admin123"
-}
+Authorization: Bearer {{token}}

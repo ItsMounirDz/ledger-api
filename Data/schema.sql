@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS categories (
 CREATE TABLE IF NOT EXISTS expenses (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    amount      REAL    NOT NULL CHECK (amount > 0),
+    amount      INTEGER    NOT NULL CHECK (amount > 0),
     category_id INTEGER NOT NULL REFERENCES categories(id),
     date        TEXT    NOT NULL,
     note        TEXT

@@ -6,14 +6,15 @@ namespace LedgerAPI.Services
 {
     public class ExpenseService
     {
-        public static long AddExpense(int uid,double amount, int categoryId, DateTime date, string? note)
+        public static long AddExpense(int uid,decimal amount, int categoryId, DateTime date, string? note)
         {
             using (var connection = DBHelper.GetConnection())
             {
                 using (var command = new SQLiteCommand("INSERT INTO expenses (user_id, amount, category_id, date, note) VALUES (@uid, @amount, @categoryId, @date, @note) RETURNING id", connection))
                 {
+                    long cents = checked((long)Math.Round(amount * 100m, MidpointRounding.AwayFromZero));
                     command.Parameters.AddWithValue("@uid", uid);
-                    command.Parameters.AddWithValue("@amount", amount);
+                    command.Parameters.AddWithValue("@amount", cents);
                     command.Parameters.AddWithValue("@categoryId", categoryId);
                     command.Parameters.AddWithValue("@date", date.ToString("yyyy-MM-dd"));
                     command.Parameters.AddWithValue("@note", note);
@@ -57,7 +58,7 @@ namespace LedgerAPI.Services
                             {
                                 
                                 Id = Convert.ToInt64(reader["id"]),
-                                Amount = Convert.ToDouble(reader["amount"]),
+                                Amount = Convert.ToInt64(reader["amount"]) / 100m,
                                 Category_id = Convert.ToInt32(reader["category_id"]),
                                 Date = DateTime.Parse(Convert.ToString(reader["date"])!),
                                 Note = Convert.ToString(reader["note"])
@@ -87,7 +88,7 @@ namespace LedgerAPI.Services
                         while (reader.Read())
                         {
                             string categoryName = Convert.ToString(reader[0])!;
-                            decimal totalAmount = Convert.ToDecimal(reader[1]);
+                            decimal totalAmount = Convert.ToInt64(reader[1]) / 100m;
                             totals[categoryName] = totalAmount;
                         }
                         return totals;
@@ -111,7 +112,7 @@ namespace LedgerAPI.Services
                     {
                         if (reader.Read())
                         {
-                            decimal totalAmount = reader.IsDBNull(0) ? 0 : Convert.ToDecimal(reader[0]);
+                            decimal totalAmount = reader.IsDBNull(0) ? 0 : Convert.ToInt64(reader[0]) / 100m;
                             return totalAmount;
                         }
                         else

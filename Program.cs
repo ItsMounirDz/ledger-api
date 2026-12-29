@@ -191,6 +191,10 @@ app.MapPost("/expenses", (Expense expense, HttpContext httpContext) =>
     {
         return Results.BadRequest("Amount must be greater than zero.");
     }
+    if (decimal.Round(expense.Amount, 2) != expense.Amount)
+    {
+    return Results.BadRequest("Amount can have at most 2 decimal places.");
+    }
     if (expense.Category_id <= 0)
     {
         return Results.BadRequest("Invalid category ID.");
