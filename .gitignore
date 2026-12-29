@@ -38,7 +38,8 @@ ScaffoldingReadMe.txt
 
 # dotenv environment variables file
 .env
-
+Data/*.db
+Data/*.bak
 # Others
 ~$*
 *~

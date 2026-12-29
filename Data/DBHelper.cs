@@ -7,12 +7,13 @@ namespace LedgerAPI.Data
 
         public static void InitiateDatabase()
         {
-            string dataPath = Path.Combine(".", "Data", "expenses.db");
+            string dataPath = Path.Combine(AppContext.BaseDirectory, "Data", "expenses.db");
+            string schemaPath = Path.Combine(AppContext.BaseDirectory, "Data", "schema.sql");
             string connectionString = $"Data Source={dataPath};Version=3;";
             using (var connection = new SQLiteConnection(connectionString))
             {
                 connection.Open();
-                using (var command = new SQLiteCommand(File.ReadAllText("Data\\schema.sql"), connection))
+                using (var command = new SQLiteCommand(File.ReadAllText(schemaPath), connection))
                 {
                     command.ExecuteNonQuery();
                     SeedCatogories(connection);
@@ -23,7 +24,7 @@ namespace LedgerAPI.Data
 
         public static SQLiteConnection GetConnection()
         {
-            string dataPath = Path.Combine(".", "Data", "expenses.db");
+            string dataPath = Path.Combine(AppContext.BaseDirectory, "Data", "expenses.db");
             string connectionString = $"Data Source={dataPath};Version=3;";
 
             SQLiteConnection connection = new SQLiteConnection(connectionString);

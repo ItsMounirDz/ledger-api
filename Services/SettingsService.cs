@@ -14,7 +14,7 @@ namespace LedgerAPI.Services
                 {
                     command.Parameters.AddWithValue("@key", key);
                     var result = command.ExecuteScalar();
-                    return Convert.ToString(result) ?? Convert.ToString(defaultValue)!;
+                    return (result is null or DBNull ? Convert.ToString(defaultValue): Convert.ToString(result)) ?? string.Empty;
                 }
             }
         }

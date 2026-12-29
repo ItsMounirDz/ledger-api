@@ -25,5 +25,24 @@ namespace LedgerAPI.Services
                 }
             }
         }
+
+        public static int GetUserIdByUsername(string username)
+        {
+            using (var connection = DBHelper.GetConnection())
+            {
+                using (var command = new SQLiteCommand("SELECT id from users WHERE username = @username", connection))
+                {
+                    command.Parameters.AddWithValue("@username", username);
+                    using (var reader = command.ExecuteReader())
+                    {
+                        if (!reader.Read())
+                        {
+                            return 0; // User not found
+                        }
+                        return Convert.ToInt32(reader["id"]);
+                    }
+                }
+            }
+        }
     }
 }

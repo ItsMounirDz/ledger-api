@@ -21,6 +21,7 @@ GET {{base}}/expenses?year=2026&month=13
 ### 5. POST a valid expense
 # Expected: 201 Created
 POST {{base}}/expenses
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiYWRtaW4iLCJleHAiOjE3OTg1NTM3MDYsImlzcyI6IkxlZGdlckFwaSIsImF1ZCI6IkxlZGdlckZyb250RW5kcyJ9.y2qdv4OiITYdjeNdDIJvIzUmkeikEORDha9p12Nwm10
 Content-Type: application/json
 
 {
@@ -37,6 +38,7 @@ GET {{base}}/expenses?year=2026&month=12
 ### 7. POST an expense with negative amount
 # Expected: 400 Bad Request
 POST {{base}}/expenses
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiYWRtaW4iLCJleHAiOjE3OTg1NTM3MDYsImlzcyI6IkxlZGdlckFwaSIsImF1ZCI6IkxlZGdlckZyb250RW5kcyJ9.y2qdv4OiITYdjeNdDIJvIzUmkeikEORDha9p12Nwm10
 Content-Type: application/json
 
 {
@@ -49,11 +51,12 @@ Content-Type: application/json
 ### 8. POST an expense with a category that does not exist
 # Expected: 400 Bad Request
 POST {{base}}/expenses
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiYWRtaW4iLCJleHAiOjE3OTg1NTM3MDYsImlzcyI6IkxlZGdlckFwaSIsImF1ZCI6IkxlZGdlckZyb250RW5kcyJ9.y2qdv4OiITYdjeNdDIJvIzUmkeikEORDha9p12Nwm10
 Content-Type: application/json
 
 {
   "amount": 10,
-  "category_id": 999,
+  "category_id": 9,
   "date": "2026-12-24",
   "note": "bad category"
 }
@@ -69,7 +72,7 @@ DELETE {{base}}/expenses/8
 ### 11. GET monthly summary for a valid month
 # Expected: 200 OK, JSON with totals and monthlyTotal
 GET {{base}}/summary?year=2026&month=12
-
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiYWRtaW4iLCJleHAiOjE3OTg1NTM3MDYsImlzcyI6IkxlZGdlckFwaSIsImF1ZCI6IkxlZGdlckZyb250RW5kcyJ9.y2qdv4OiITYdjeNdDIJvIzUmkeikEORDha9p12Nwm10
 ### 12. GET summary for an empty month
 # Expected: 200 OK, monthlyTotal = 0, totals = {}
 GET {{base}}/summary?year=2025&month=1
@@ -81,7 +84,7 @@ GET {{base}}/summary
 ### 14. GET settings by key
 # Expected: 200 OK (or empty string if the key is not set)
 GET {{base}}/settings/currency
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjAiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiYWRtaW4iLCJleHAiOjE3OTg1NTA2NzgsImlzcyI6IkxlZGdlckFwaSIsImF1ZCI6IkxlZGdlckZyb250RW5kcyJ9.2EanWTQyAx63sA82o4wwZwk8JaWRySAlzXZPpBhnQN0
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjEiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiYWRtaW4iLCJleHAiOjE3OTg1NTM3MDYsImlzcyI6IkxlZGdlckFwaSIsImF1ZCI6IkxlZGdlckZyb250RW5kcyJ9.y2qdv4OiITYdjeNdDIJvIzUmkeikEORDha9p12Nwm10
 ### 14. GET settings by key
 # Expected: 200 OK (or empty string if the key is not set)
 
