@@ -1,11 +1,25 @@
 @base = http://localhost:5267
-### GET categories
+### 1. GET all categories
+# Expected: 200 OK, JSON array of 9 categories
 GET {{base}}/categories
 
-### GET expenses for a month
+### 2. GET expenses for a valid month
+# Expected: 200 OK, JSON array (possibly empty)
 GET {{base}}/expenses?year=2026&month=12
 
-### POST a valid expense
+### 3. GET expenses with missing params
+# Expected: 400 Bad Request
+GET {{base}}/expenses
+
+# 
+
+
+### 4. GET expenses with invalid month
+# Expected: 400 Bad Request
+GET {{base}}/expenses?year=2026&month=13
+
+### 5. POST a valid expense
+# Expected: 201 Created
 POST {{base}}/expenses
 Content-Type: application/json
 
@@ -16,7 +30,12 @@ Content-Type: application/json
   "note": "lunch"
 }
 
-### POST an invalid expense (negative amount)
+### 6. GET expenses again to confirm the new row is there
+# Expected: 200 OK, should include the expense above
+GET {{base}}/expenses?year=2026&month=12
+
+### 7. POST an expense with negative amount
+# Expected: 400 Bad Request
 POST {{base}}/expenses
 Content-Type: application/json
 
@@ -27,8 +46,49 @@ Content-Type: application/json
   "note": "bad"
 }
 
-### DELETE an expense
-DELETE {{base}}/expenses/1
+### 8. POST an expense with a category that does not exist
+# Expected: 400 Bad Request
+POST {{base}}/expenses
+Content-Type: application/json
 
-### GET summary
+{
+  "amount": 10,
+  "category_id": 999,
+  "date": "2026-12-24",
+  "note": "bad category"
+}
+
+### 9. DELETE an expense (replace the ID with one that exists from the POST above)
+# Expected: 204 No Content
+DELETE {{base}}/expenses/8
+
+### 10. DELETE the same expense again
+# Expected: 404 Not Found
+DELETE {{base}}/expenses/8
+
+### 11. GET monthly summary for a valid month
+# Expected: 200 OK, JSON with totals and monthlyTotal
 GET {{base}}/summary?year=2026&month=12
+
+### 12. GET summary for an empty month
+# Expected: 200 OK, monthlyTotal = 0, totals = {}
+GET {{base}}/summary?year=2025&month=1
+
+### 13. GET summary with missing params
+# Expected: 400 Bad Request
+GET {{base}}/summary
+
+### 14. GET settings by key
+# Expected: 200 OK (or empty string if the key is not set)
+GET {{base}}/settings/currency
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjAiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiYWRtaW4iLCJleHAiOjE3OTg1NTA2NzgsImlzcyI6IkxlZGdlckFwaSIsImF1ZCI6IkxlZGdlckZyb250RW5kcyJ9.2EanWTQyAx63sA82o4wwZwk8JaWRySAlzXZPpBhnQN0
+### 14. GET settings by key
+# Expected: 200 OK (or empty string if the key is not set)
+
+POST {{base}}/login
+Content-Type: application/json
+
+{
+  "Username": "admin",
+  "Password": "admin123"
+}

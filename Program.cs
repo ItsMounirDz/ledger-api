@@ -1,9 +1,76 @@
 using LedgerAPI.Services;
 using LedgerAPI.Data;
 using LedgerAPI.Models;
+using DotNetEnv;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddOpenApi();
+
+Env.Load();
+var jwtKey = Env.GetString("JWT_SECRET");
+if (string.IsNullOrEmpty(jwtKey))
+{
+    throw new Exception("JWT_SECRET environment variable is not set.");
+}
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+
+            ValidIssuer = DotNetEnv.Env.GetString("JWT_ISSUER"),
+            ValidAudience = DotNetEnv.Env.GetString("JWT_AUDIENCE"),
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
+        };
+    });
+builder.Services.AddAuthorization();
+
+
 var app = builder.Build();
+
+static string GenerateJwtToken(User user)
+{
+    var jwtKey = Env.GetString("JWT_SECRET");
+    var jwtIssuer = Env.GetString("JWT_ISSUER");
+    var jwtAudience = Env.GetString("JWT_AUDIENCE");
+    var jwtExp = Env.GetInt("JWT_EXP", 60);
+
+    if (string.IsNullOrEmpty(jwtKey) || string.IsNullOrEmpty(jwtIssuer) || string.IsNullOrEmpty(jwtAudience))
+    {
+        throw new Exception("JWT environment variables are not set.");
+    }
+
+    var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
+    var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
+
+    var claims = new[]
+    {
+        new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+        new Claim(ClaimTypes.Name, user.Username)
+    };
+
+    var token = new JwtSecurityToken(
+        issuer: jwtIssuer,
+        audience: jwtAudience,
+        claims: claims,
+        expires: DateTime.Now.AddMinutes(jwtExp),
+        signingCredentials: credentials);
+
+    return new JwtSecurityTokenHandler().WriteToken(token);
+}
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 if (app.Environment.IsDevelopment())
 {
@@ -17,7 +84,25 @@ if (app.Environment.IsDevelopment())
 
 DBHelper.InitiateDatabase();
 
-app.MapGet("/settings/{key}", (string key) => 
+
+app.MapPost("/login", (User user) =>
+{
+    if (string.IsNullOrEmpty(user.Username) || string.IsNullOrEmpty(user.Password))
+    {
+        return Results.BadRequest("Username and password are required.");
+    }
+
+    bool isAuthenticated = AuthService.Login(user.Username, user.Password);
+    if (!isAuthenticated)
+    {
+        return Results.Unauthorized();
+    }
+
+    string token = GenerateJwtToken(user);
+    return Results.Ok(new { Token = token });
+});
+
+app.MapGet("/settings/{key}", (string key, ClaimsPrincipal user) => 
 {
     if (string.IsNullOrEmpty(key))
     {
@@ -26,15 +111,15 @@ app.MapGet("/settings/{key}", (string key) =>
     string defaultValue = ""; // You can set a default value here if needed
     string value = SettingsService.GetSetting(key, defaultValue);
     return Results.Ok(value);
-});
+}).RequireAuthorization();;
 
 app.MapGet("/categories", () =>
 {
     var categories = CategoryService.GetAll();
     return Results.Ok(categories);
-});
+}).RequireAuthorization();;
 
-app.MapGet("/expenses", (int? year, int? month) => {
+app.MapGet("/expenses", (int? year, int? month, ClaimsPrincipal user) => {
     if (!year.HasValue || !month.HasValue)
     {
         return Results.BadRequest("Year and month are required.");
@@ -47,9 +132,9 @@ app.MapGet("/expenses", (int? year, int? month) => {
     return Results.Ok(expenses);
     
     
-});
+}).RequireAuthorization();;
 
-app.MapPost("/expenses", (Expense expense) =>
+app.MapPost("/expenses", (Expense expense, ClaimsPrincipal user) =>
 {
     if (expense.Amount <= 0)
     {
@@ -72,9 +157,9 @@ app.MapPost("/expenses", (Expense expense) =>
     {
         return Results.StatusCode(500);
     }
-});
+}).RequireAuthorization();;
 
-app.MapDelete("/expenses/{expenseId}", (long expenseId) =>
+app.MapDelete("/expenses/{expenseId}", (long expenseId, ClaimsPrincipal user) =>
 {
     if (expenseId <= 0)
     {
@@ -89,9 +174,9 @@ app.MapDelete("/expenses/{expenseId}", (long expenseId) =>
     {
         return Results.NotFound($"Expense with ID {expenseId} not found.");
     }
-});
+}).RequireAuthorization();;
 
-app.MapGet("/summary", (int? year, int? month) =>
+app.MapGet("/summary", (int? year, int? month, ClaimsPrincipal user) =>
 {
     if (!year.HasValue || !month.HasValue)
     {
@@ -104,6 +189,6 @@ app.MapGet("/summary", (int? year, int? month) =>
     var totals = ExpenseService.GetTotalsByCategory(year.Value, month.Value);
     var monthlyTotal = ExpenseService.GetMonthlyTotal(year.Value, month.Value);
     return Results.Ok(new { Totals = totals, MonthlyTotal = monthlyTotal });
-});
+}).RequireAuthorization();;
 
 app.Run();

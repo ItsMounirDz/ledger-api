@@ -16,7 +16,7 @@ namespace LedgerAPI.Data
                 {
                     command.ExecuteNonQuery();
                     SeedCatogories(connection);
-                    // SeedUsers(connection);
+                    SeedUsers(connection);
                 }
             }
         }
