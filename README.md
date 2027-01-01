@@ -52,12 +52,14 @@ You'll need the .NET 10 SDK.
 
 The API starts at `http://localhost:5267`. Swagger UI is available at `http://localhost:5267/swagger`.
 
-On first run, the app creates `bin/Debug/net10.0/Data/expenses.db`, sets up the schema, and seeds the default categories. It also creates a local demo account so you can log in right away:
+On first run, the app creates `bin/Debug/net10.0/Data/expenses.db`, sets up the schema, and seeds the default categories. In **Development**, it also creates a local demo account so you can log in right away:
 
 ```text
 username: admin
 password: admin123
 ```
+
+The demo account only exists in Development — outside Development, no account is seeded automatically.
 
 ## API overview
 
@@ -106,7 +108,7 @@ Response:
 
 Swagger is the easiest way to explore the API:
 
-1. Call `POST /login` with the demo account.
+1. Call `POST /login` with the development demo account.
 2. Copy the returned token.
 3. Click **Authorize** in Swagger and paste the token.
 4. Try any of the protected endpoints.
