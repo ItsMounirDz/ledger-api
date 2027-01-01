@@ -118,6 +118,7 @@ app.UseAuthorization();
 
 if (app.Environment.IsDevelopment())
 {
+    DBHelper.SeedUsers(DBHelper.GetConnection());
     app.MapOpenApi();  // serves /openapi/v1.json
     app.UseSwaggerUI(options =>
     {

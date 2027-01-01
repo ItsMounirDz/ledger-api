@@ -28,7 +28,7 @@ Authorization: Bearer {{token}}
 
 ### 4. GET expenses with invalid month
 # Expected: 400 Bad Request
-GET {{base}}/expenses?year=2026&month=6
+GET {{base}}/expenses?year=2026&month=13
 Authorization: Bearer {{token}}
 ### 5. POST a valid expense
 # Expected: 201 Created
