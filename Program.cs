@@ -116,9 +116,12 @@ static string GenerateJwtToken(User user)
 app.UseAuthentication();
 app.UseAuthorization();
 
+DBHelper.InitiateDatabase();
 if (app.Environment.IsDevelopment())
 {
-    DBHelper.SeedUsers(DBHelper.GetConnection());
+    using (var connection = DBHelper.GetConnection()) {
+        DBHelper.SeedUsers(connection);
+    }
     app.MapOpenApi();  // serves /openapi/v1.json
     app.UseSwaggerUI(options =>
     {
@@ -127,7 +130,7 @@ if (app.Environment.IsDevelopment())
 }
 
 
-DBHelper.InitiateDatabase();
+
 
 
 app.MapPost("/login", (LoginRequest user) =>
